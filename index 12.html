@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🌱 Meu Cultivo v26</title>
+<style>
+:root{--bg:#0f1713;--surf:#18241e;--surf2:#213129;--bdr:#2e4439;--txt:#e8f3ed;--mut:#9bb3a6;--pri:#2ecc71;--pri2:#25a85c;--warn:#f1c40f;--err:#e74c3c;--inf:#3498db;--rad:10px}
+body.light{--bg:#f3f7f4;--surf:#fff;--surf2:#e9f1ec;--bdr:#cfe0d6;--txt:#16261e;--mut:#566e61}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);padding:10px;max-width:1100px;margin:0 auto;transition:.2s}
+.card,.box,.modal{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad)}
+header,.h-act,.toolbar,.badges,.c-act,.m-head,.m-act,.log-item{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+header,.m-head,.log-item{justify-content:space-between}
+header{margin-bottom:8px}
+header h1{font-size:1.2rem}
+button,input,select,textarea{background:var(--surf2);color:var(--txt);border:1px solid var(--bdr);border-radius:7px;padding:6px 8px;font-size:.82rem}
+button{cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+button:hover,input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:none}
+button.pri{background:var(--pri);color:#0b1c12;border-color:var(--pri);font-weight:700}
+button.pri:hover{background:var(--pri2)}
+button.err{background:rgba(231,76,60,.15);border-color:var(--err);color:#ff8a7e}
+button.sm{padding:4px 7px;font-size:.72rem}
+input,select,textarea{width:100%}
+.toolbar{margin-bottom:8px;align-items:flex-start}
+.val-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.val-sub{font-size:.66rem;color:var(--pri);font-weight:700;letter-spacing:.2px;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.stat{padding:6px 9px}.stat .num{font-size:1.1rem;font-weight:700;color:var(--pri)}.stat .lbl{font-size:.69rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{padding:7px 8px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.s-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:5px}
+.s-row input,.s-row select,.s-row button{padding:5px 7px;font-size:.78rem}
+@media(max-width:680px){.s-row{grid-template-columns:1fr 1fr}#fSearch{grid-column:1/-1}}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:1px}
+.tab{white-space:nowrap;border-radius:14px;padding:3px 9px;font-size:.75rem}
+.tab.active{background:var(--pri);color:#0b1c12;border-color:var(--pri);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:9px}
+.card{overflow:hidden;display:flex;flex-direction:column}
+.photo-wrap{position:relative;cursor:zoom-in}
+.photo{width:100%;height:120px;object-fit:cover;background:var(--surf2);display:block}
+.photo-cnt{position:absolute;bottom:5px;right:6px;background:rgba(0,0,0,.72);color:#fff;font-size:.65rem;font-weight:700;padding:2px 6px;border-radius:6px}
+.p-body{padding:8px 9px;display:flex;flex-direction:column;gap:5px;flex:1}
+.p-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.p-title{font-size:.92rem;font-weight:700;line-height:1.2}
+.badge{font-size:.65rem;padding:2px 6px;border-radius:5px;background:var(--surf2);border:1px solid var(--bdr);color:var(--mut)}
+.badge.st{border-color:var(--inf);color:#7cc4fa}.badge.ok{border-color:var(--pri);color:var(--pri)}.badge.warn{border-color:var(--warn);color:var(--warn)}.badge.late{border-color:var(--err);color:#ff8a7e}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:1px}
+.t-cell{background:var(--surf2);border:1px solid var(--bdr);border-radius:6px;padding:4px 6px;font-size:.69rem;line-height:1.25;min-width:0}
+.t-lbl{color:var(--mut);font-size:.61rem;font-weight:600;text-transform:uppercase;letter-spacing:.2px}
+.t-val{font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-sub{font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-act{margin-top:auto;padding-top:5px;border-top:1px solid var(--bdr);gap:4px}
+.grid.list{display:flex;flex-direction:column;gap:5px}
+.list-row{background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:7px 9px;display:flex;align-items:center;gap:8px}
+.list-thumb{width:42px;height:42px;border-radius:6px;object-fit:cover;background:var(--surf2);flex-shrink:0;cursor:zoom-in}
+.list-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.list-head{display:flex;align-items:center;gap:6px;min-width:0}
+.list-name{font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-meta{display:flex;flex-wrap:wrap;gap:7px;font-size:.7rem;color:var(--mut)}
+.list-act{display:flex;gap:4px;flex-shrink:0}
+@media(max-width:520px){.list-row{flex-wrap:wrap}.list-act{width:100%;justify-content:flex-end;border-top:1px solid var(--bdr);padding-top:4px;margin-top:2px}}
+.back{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:8px;z-index:100}
+.back.open{display:flex}
+.modal{width:100%;max-width:520px;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.m-head{padding:10px 12px;border-bottom:1px solid var(--bdr);background:var(--surf);flex-shrink:0;z-index:10}
+.m-head h2{font-size:1rem}
+.m-scroll{padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+.m-foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bdr);background:var(--surf);display:flex;gap:8px;flex-shrink:0;z-index:10;box-shadow:0 -4px 12px rgba(0,0,0,.3)}
+.m-foot button{padding:10px 12px;font-size:.9rem}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.full{grid-column:1/-1}
+@media(max-width:500px){.back{align-items:flex-start;padding-top:12px}.modal{max-height:78dvh}.f-grid{grid-template-columns:1fr}}
+label{display:block;font-size:.75rem;color:var(--mut);margin-bottom:2px}
+.sec-sep{grid-column:1/-1;font-size:.76rem;font-weight:700;color:var(--pri);border-bottom:1px solid var(--bdr);padding-bottom:2px;margin-top:3px}
+.price-mask{display:flex;gap:6px;align-items:center}
+.logs{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.log-item{background:var(--surf2);padding:7px 10px;border-radius:7px;font-size:.8rem}
+.empty{text-align:center;padding:30px 12px;color:var(--mut);border:1px dashed var(--bdr);border-radius:var(--rad)}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--pri);color:#0b1c12;font-weight:700;padding:8px 14px;border-radius:8px;font-size:.84rem;z-index:999;opacity:0;transform:translateY(14px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}.toast.err{background:var(--err);color:#fff}
+.gal-stage{background:#070b09;display:flex;align-items:center;justify-content:center;min-height:260px;max-height:54dvh;position:relative;overflow:hidden}
+.gal-img{max-width:100%;max-height:54dvh;object-fit:contain;display:block}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:50%;width:34px;height:34px;justify-content:center;font-size:1rem}
+.gal-prev{left:8px}.gal-next{right:8px}
+.gal-bar{padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--bdr);background:var(--surf)}
+.gal-thumbs{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:var(--surf2);border-top:1px solid var(--bdr)}
+.g-th{width:50px;height:50px;border-radius:6px;object-fit:cover;opacity:.55;cursor:pointer;border:2px solid transparent;flex-shrink:0}
+.g-th.active{opacity:1;border-color:var(--pri)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Meu Cultivo <span style="font-size:.75rem;color:var(--pri)">v26</span> <span id="memInfo" style="font-size:.66rem;color:var(--mut);font-weight:400"></span></h1>
+  <div class="h-act">
+    <button type="button" id="btnView" onclick="toggleView()">☰ Lista</button>
+    <button type="button" onclick="toggleTheme()">☀</button>
+    <button type="button" class="pri" onclick="openPlant()">+ Planta</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button type="button" onclick="openBatch()">🧪 Adubar Todas</button>
+  <button type="button" onclick="openWater()">💧 Água / PPM</button>
+  <div class="val-wrap">
+    <button type="button" onclick="toggleVals()" id="btnVal">🔒 Valores</button>
+    <span class="val-sub" id="valMini" style="display:none">R$ 0,00</span>
+  </div>
+  <button type="button" onclick="openSup()">🏪 Fornecedores</button>
+  <button type="button" onclick="exportCSV()">📊 Excel</button>
+  <button type="button" onclick="exportJSON()">⬇ Backup</button>
+  <button type="button" onclick="byId('restIn').click()">⬆ Restaurar</button>
+  <input type="file" id="restIn" accept=".json" style="display:none" onchange="importJSON(event)"/>
+</div>
+
+<div class="stats">
+  <div class="card stat"><div class="num" id="stTot">0</div><div class="lbl">Total Coleção</div></div>
+  <div class="card stat"><div class="num" id="stPen" style="color:var(--warn)">0</div><div class="lbl">Pendências</div></div>
+  <div class="card stat"><div class="num" id="stSel" style="color:var(--inf)">0</div><div class="lbl" id="stSelLbl">Todas</div></div>
+</div>
+
+<div class="box">
+  <div class="s-row">
+    <input type="text" id="fSearch" placeholder="🔍 Buscar espécie, adubo, substrato, fornecedor..." oninput="render()"/>
+    <select id="fStage" onchange="render()">
+      <option value="Todas">Estágio: Todos</option>
+      <option>Ativa</option><option>Em Dormência</option><option>Com Haste Floral</option><option>Propagação / Muda</option><option>Recuperação</option>
+    </select>
+    <select id="fAlert" onchange="render()">
+      <option value="Todos">Status: Todos</option>
+      <option value="Fert">🧪 Adubação Pendente</option>
+      <option value="Maint">🛠️ Manutenção Pendente</option>
+      <option value="Sub">🪴 Substrato Atenção/Vencido</option>
+    </select>
+    <button type="button" onclick="clearFilters()">Limpar</button>
+  </div>
+  <div class="tabs" id="gTabs">
+    <button type="button" class="tab active" data-g="Todas" onclick="selGenre('Todas')">Todas</button>
+    <button type="button" class="tab" data-g="Nepenthes" onclick="selGenre('Nepenthes')">Nepenthes</button>
+    <button type="button" class="tab" data-g="Sarracenia" onclick="selGenre('Sarracenia')">Sarracenia</button>
+    <button type="button" class="tab" data-g="Dionaea" onclick="selGenre('Dionaea')">Dionaea</button>
+    <button type="button" class="tab" data-g="Drosera" onclick="selGenre('Drosera')">Drosera</button>
+    <button type="button" class="tab" data-g="Pinguicula" onclick="selGenre('Pinguicula')">Pinguicula</button>
+    <button type="button" class="tab" data-g="Cephalotus" onclick="selGenre('Cephalotus')">Cephalotus</button>
+    <button type="button" class="tab" data-g="Outra" onclick="selGenre('Outra')">Outra</button>
+  </div>
+</div>
+
+<div class="grid" id="pGrid"></div>
+
+<div class="back" id="mGal" onclick="if(event.target===this)togM('mGal',0)">
+  <div class="modal" style="max-width:640px">
+    <div class="m-head">
+      <div style="min-width:0">
+        <h2 id="galTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Fotos</h2>
+        <div id="galSub" style="font-size:.72rem;color:var(--mut)"></div>
+      </div>
+      <div class="m-act">
+        <button type="button" class="pri sm" onclick="byId('galAddIn').click()">+ Foto</button>
+        <input type="file" id="galAddIn" accept="image/*" style="display:none" onchange="addGalPhoto(event)"/>
+        <button type="button" onclick="togM('mGal',0)">✕</button>
+      </div>
+    </div>
+    <div class="gal-stage">
+      <img id="galImg" class="gal-img" src="" alt=""/>
+      <button type="button" class="gal-nav gal-prev" id="galPrev" onclick="stepGal(-1)">‹</button>
+      <button type="button" class="gal-nav gal-next" id="galNext" onclick="stepGal(1)">›</button>
+    </div>
+    <div class="gal-bar">
+      <span id="galMeta" style="font-size:.76rem;color:var(--mut)"></span>
+      <div style="display:flex;gap:5px">
+        <button type="button" class="sm" id="btnSetCover" onclick="setGalCover()">⭐ Capa</button>
+        <button type="button" class="sm err" onclick="delGalPhoto()">🗑 Excluir</button>
+      </div>
+    </div>
+    <div class="gal-thumbs" id="galThumbs"></div>
+  </div>
+</div>
+
+<div class="back" id="mPin">
+  <div class="modal" style="max-width:340px">
+    <div class="m-head"><h2 id="pinTitle">🔒 Senha dos Valores</h2><button type="button" onclick="togM('mPin',0)">✕</button></div>
+    <div class="m-scroll">
+      <form onsubmit="submitPin(event)" style="display:flex;flex-direction:column;gap:9px">
+        <div id="pinHint" style="font-size:.78rem;color:var(--mut)">Digite a senha:</div>
+        <input type="password" id="pinInput" required placeholder="••••" autocomplete="off"/>
+        <button type="submit" class="pri" style="justify-content:center">Confirmar</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="back" id="mPlant">
+  <div class="modal">
+    <div class="m-head">
+      <h2 id="mTitle">Nova Planta</h2>
+      <div class="m-act">
+        <button type="button" class="sm" onclick="closePlant()">Cancelar</button>
+        <button type="submit" form="fPlant" class="pri sm">✓ Salvar</button>
+      </div>
+    </div>
+    <div class="m-scroll">
+      <form id="fPlant" onsubmit="savePlant(event)">
+        <input type="hidden" id="pId"/>
+        <div class="f-grid">
+          <div class="full"><label>Espécie / Híbrido *</label><input type="text" id="pName" required placeholder="Ex: Nepenthes ventricosa x khasiana"/></div>
+          <div><label>Gênero</label><select id="pGenre"><option>Nepenthes</option><option>Sarracenia</option><option>Dionaea</option><option>Drosera</option><option>Pinguicula</option><option>Cephalotus</option><option>Outra</option></select></div>
+          <div><label>Estágio</label><select id="pStage"><option>Ativa</option><option>Em Dormência</option><option>Com Haste Floral</option><option>Propagação / Muda</option><option>Recuperação</option></select></div>
+          <div><label>Data Aquisição</label><input type="date" id="pAcq"/></div>
+          <div>
+            <label>Valor Pago (R$)</label>
+            <div id="priceMaskedBox" class="price-mask" style="display:none">
+              <input type="text" value="R$ •••••" disabled style="opacity:.75"/>
+              <button type="button" class="sm" onclick="revealEditPrice()">👁</button>
+            </div>
+            <input type="number" step="0.01" id="pPrice" placeholder="0.00"/>
+          </div>
+          <div class="full"><label>Fornecedor</label><select id="pSup"><option value="">Selecione...</option></select></div>
+          <div class="sec-sep">🧪 Adubação</div>
+          <div><label>Adubo Utilizado</label>
+            <select id="pFertType" onchange="toggleCustom('pFertType','wFertCust','pFertCust')">
+              <option value="MaxSea 16-16-16">MaxSea 16-16-16</option>
+              <option value="Adubo orgânico">Adubo orgânico</option>
+              <option value="Osmocote 14-14-14">Osmocote 14-14-14</option>
+              <option value="Não adubar">Não adubar</option>
+              <option value="Outro">Outro (digitar...)</option>
+            </select>
+          </div>
+          <div><label>Intervalo Adubação (dias)</label><input type="number" id="pFertDays" value="15" min="1"/></div>
+          <div class="full" id="wFertCust" style="display:none"><label>Qual adubo?</label><input type="text" id="pFertCust"/></div>
+          <div class="full"><label>Última Adubação</label><input type="date" id="pLastFert"/></div>
+          <div class="sec-sep">🛠️ Manutenção</div>
+          <div><label>Tipo de Manutenção</label>
+            <select id="pMaintType"><option>Poda / Limpeza</option><option>Controle Preventivo</option><option>Troca de Água / Bandeja</option><option>Inspeção Geral</option></select>
+          </div>
+          <div><label>Intervalo Manutenção (dias)</label><input type="number" id="pMaintDays" value="60" min="1"/></div>
+          <div class="full"><label>Última Manutenção</label><input type="date" id="pLastMaint"/></div>
+          <div class="sec-sep">🪴 Substrato e Foto</div>
+          <div class="full"><label>Substrato</label>
+            <select id="pSub" onchange="toggleCustom('pSub','wSubCust','pSubCust')">
+              <option>Sphagnum puro</option><option>Sphagnum + perlita</option><option>Sphagnum + perlita + CAC</option><option>Sphagnum + chips de coco + CAC</option><option value="Outro">Outro (digitar...)</option>
+            </select>
+          </div>
+          <div class="full" id="wSubCust" style="display:none"><label>Qual substrato?</label><input type="text" id="pSubCust"/></div>
+          <div><label>Último Replantio</label><input type="date" id="pSubDate"/></div>
+          <div><label>Validade Substrato</label><select id="pSubM"><option value="12">12 meses</option><option value="18">18 meses</option><option value="24" selected>24 meses</option><option value="36">36 meses</option></select></div>
+          <div class="full"><label>Adicionar Foto (compactada automaticamente)</label><input type="file" id="pPhoto" accept="image/*"/></div>
+          <div class="full" style="padding-bottom:8px"><label>Observações</label><textarea id="pNotes" rows="2"></textarea></div>
+        </div>
+      </form>
+    </div>
+    <div class="m-foot">
+      <button type="button" onclick="closePlant()" style="flex:1;justify-content:center">Cancelar</button>
+      <button type="submit" form="fPlant" class="pri" style="flex:2;justify-content:center">✓ Salvar Planta</button>
+    </div>
+  </div>
+</div>
+
+<div class="back" id="mBatch">
+  <div class="modal">
+    <div class="m-head"><h2>🧪 Adubar em Lote</h2><button type="button" onclick="togM('mBatch',0)">✕</button></div>
+    <div class="m-scroll">
+      <form id="fBatch" onsubmit="applyBatch(event)" style="display:flex;flex-direction:column;gap:9px">
+        <div><label>Aplicar em:</label>
+          <select id="bTarget">
+            <option value="active">Todas ativas (exceto dormência / não adubar)</option>
+            <option value="pending">Apenas com adubação pendente</option>
+            <option value="all">Todas da coleção</option>
+            <option>Nepenthes</option><option>Sarracenia</option><option>Dionaea</option><option>Drosera</option><option>Pinguicula</option><option>Cephalotus</option>
+          </select>
+        </div>
+        <div><label>Adubo Aplicado</label>
+          <select id="bFert" onchange="toggleCustom('bFert','wBFert','bFertCust')">
+            <option value="MaxSea 16-16-16">MaxSea 16-16-16</option><option value="Adubo orgânico">Adubo orgânico</option><option value="Osmocote 14-14-14">Osmocote 14-14-14</option><option value="keep">Manter o de cada planta</option><option value="Outro">Outro...</option>
+          </select>
+        </div>
+        <div id="wBFert" style="display:none"><label>Qual adubo?</label><input type="text" id="bFertCust"/></div>
+        <div><label>Data</label><input type="date" id="bDate" required/></div>
+        <div><label>PPM / Obs</label><input type="text" id="bNotes" placeholder="Ex: 80 PPM foliar"/></div>
+      </form>
+    </div>
+    <div class="m-foot">
+      <button type="button" onclick="togM('mBatch',0)" style="flex:1;justify-content:center">Cancelar</button>
+      <button type="submit" form="fBatch" class="pri" style="flex:2;justify-content:center">Confirmar Adubação</button>
+    </div>
+  </div>
+</div>
+
+<div class="back" id="mWater">
+  <div class="modal">
+    <div class="m-head"><h2>💧 Água / PPM</h2><button type="button" onclick="togM('mWater',0)">✕</button></div>
+    <div class="m-scroll">
+      <form onsubmit="addWater(event)" style="display:flex;flex-direction:column;gap:9px">
+        <div><label>Fonte</label><select id="wSrc"><option>Água da Chuva</option><option>Osmose Reversa</option><option>Ar-Condicionado</option><option>Solução MaxSea</option><option>Bandeja / Prato</option></select></div>
+        <div><label>Leitura (PPM)</label><input type="number" id="wPpm" required min="0" placeholder="Ex: 12"/></div>
+        <button type="submit" class="pri">Registrar</button>
+      </form>
+      <div class="logs" id="wLogs"></div>
+    </div>
+  </div>
+</div>
+
+<div class="back" id="mSup">
+  <div class="modal">
+    <div class="m-head"><h2>🏪 Fornecedores</h2><button type="button" onclick="togM('mSup',0)">✕</button></div>
+    <div class="m-scroll">
+      <form onsubmit="addSup(event)" style="display:flex;gap:8px">
+        <input type="text" id="nSup" required placeholder="Nome do produtor / loja..."/>
+        <button type="submit" class="pri">Adicionar</button>
+      </form>
+      <div class="logs" id="sLogs"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY='meu_cultivo_v20';
+const OLD_KEYS=['meu_cultivo_v17_data','meu_cultivo_v16_data','meuCultivo'];
+const FERT_PRESETS=['MaxSea 16-16-16','Adubo orgânico','Osmocote 14-14-14','Não adubar'];
+const SUB_PRESETS=['Sphagnum puro','Sphagnum + perlita','Sphagnum + perlita + CAC','Sphagnum + chips de coco + CAC'];
+let st={plants:[],suppliers:[],waterLogs:[],showValues:false,valPin:'',genre:'Todas',list:false,light:false};
+const byId=id=>document.getElementById(id);
+const togM=(id,o)=>byId(id).classList.toggle('open',!!o);
+
+let tmr;
+function toast(m,err=false){
+  const e=byId('toast');e.textContent=m;e.classList.toggle('err',err);e.classList.add('show');
+  clearTimeout(tmr);tmr=setTimeout(()=>e.classList.remove('show'),2600);
+}
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().split('T')[0]}
+function fmtBR(iso){if(!iso)return'—';const[y,m,d]=iso.split('-');return`${d}/${m}/${y.slice(2)}`}
+function addDays(iso,days){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+parseInt(days,10));return d}
+function addMonths(iso,m){const d=new Date(iso+'T00:00:00');d.setMonth(d.getMonth()+parseInt(m,10));return d}
+function dateToISO(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().split('T')[0]}
+
+function diffText(startIso){
+  if(!startIso)return'';
+  const s=new Date(startIso+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);
+  const days=Math.max(0,Math.floor((n-s)/86400000));
+  if(days<30)return`${days}d`;
+  const m=Math.floor(days/30);
+  if(m<12)return`${m}m`;
+  const y=Math.floor(m/12),rm=m%12;
+  return rm?`${y}a${rm}m`:`${y}a`;
+}
+function cycleInfo(lastIso,days,disabled=false){
+  if(disabled)return{st:'ok',txt:'Pausada',next:'—'};
+  if(!lastIso||!days)return{st:'ok',txt:'Sem data',next:'—'};
+  const nextD=addDays(lastIso,days),n=new Date();n.setHours(0,0,0,0);
+  const left=Math.round((nextD-n)/86400000),nextStr=fmtBR(dateToISO(nextD));
+  if(left<0)return{st:'late',txt:`-${Math.abs(left)}d`,next:nextStr};
+  if(left===0)return{st:'warn',txt:'Hoje',next:nextStr};
+  if(left<=3)return{st:'warn',txt:`${left}d`,next:nextStr};
+  return{st:'ok',txt:`${left}d`,next:nextStr};
+}
+function subInfo(p){
+  const s=p.subDate||p.acq,m=parseInt(p.subM||24,10);
+  if(!s)return{st:'ok',txt:'Sem data',due:'—'};
+  const dueD=addMonths(s,m),n=new Date();n.setHours(0,0,0,0);
+  const left=Math.round((dueD-n)/86400000),dueStr=fmtBR(dateToISO(dueD));
+  if(left<0)return{st:'late',txt:`-${Math.abs(left)}d`,due:dueStr};
+  if(left<=60)return{st:'warn',txt:`${left}d`,due:dueStr};
+  const ml=Math.floor(left/30);
+  return{st:'ok',txt:ml>0?`${ml}m`:`${left}d`,due:dueStr};
+}
+
+function updateMemBadge(str){
+  const kb=Math.round((str?str.length:0)/1024);
+  const pct=Math.min(100,Math.round(kb/48));
+  byId('memInfo').textContent=`(${pct}% memória)`;
+}
+
+/* Compressão leve (520px, qualidade 0.56 -> ~25-35KB por foto) */
+function compressDataUrl(dataUrl,cb){
+  const img=new Image();
+  img.onload=()=>{
+    let w=img.width,h=img.height,max=520;
+    if(w>max||h>max){
+      if(w>=h){h=Math.round(h*max/w);w=max}
+      else{w=Math.round(w*max/h);h=max}
+    }
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    cb(c.toDataURL('image/jpeg',.56));
+  };
+  img.onerror=()=>cb(dataUrl);
+  img.src=dataUrl;
+}
+function compress(file,cb){
+  const r=new FileReader();
+  r.onload=e=>compressDataUrl(e.target.result,cb);
+  r.readAsDataURL(file);
+}
+
+/* Otimização automática de fotos antigas pesadas (>45KB) */
+function autoOptimizeOldPhotos(){
+  let heavy=[];
+  st.plants.forEach(p=>{
+    (p.photos||[]).forEach((ph,idx)=>{
+      if(ph.src && ph.src.length>48000) heavy.push({p,idx,src:ph.src});
+    });
+  });
+  if(!heavy.length)return;
+  let i=0;
+  const next=()=>{
+    if(i>=heavy.length){
+      st.plants.forEach(p=>{if(p.photos&&p.photos.length)p.photo=p.photos[0].src});
+      if(save()){render();toast(`✨ ${heavy.length} foto(s) otimizada(s)!`)}
+      return;
+    }
+    const item=heavy[i++];
+    compressDataUrl(item.src,opt=>{
+      if(opt.length<item.src.length) item.p.photos[item.idx].src=opt;
+      next();
+    });
+  };
+  next();
+}
+
+function updateViewUI(){
+  byId('pGrid').classList.toggle('list',!!st.list);
+  byId('btnView').textContent=st.list?'⊞ Grade':'☰ Lista';
+}
+function updateValUI(){
+  byId('btnVal').textContent=st.showValues?'🔓 Valores':'🔒 Valores';
+  byId('valMini').style.display=st.showValues?'block':'none';
+}
+
+function save(){
+  try{
+    /* Evita duplicar a foto de capa em p.photo e p.photos[0] */
+    const cleanPlants=st.plants.map(p=>{
+      const copy={...p};
+      if(Array.isArray(copy.photos)&&copy.photos.length) delete copy.photo;
+      return copy;
+    });
+    const payload=JSON.stringify({...st,plants:cleanPlants,showValues:false});
+    localStorage.setItem(KEY,payload);
+    OLD_KEYS.forEach(k=>localStorage.removeItem(k));
+    updateMemBadge(payload);
+    return true;
+  }catch(e){
+    toast('Memória cheia! Exclua fotos antigas ou faça Backup.',true);
+    return false;
+  }
+}
+
+function load(){
+  let raw=localStorage.getItem(KEY);
+  let fromOld=false;
+  if(!raw){
+    for(const k of OLD_KEYS){
+      if(localStorage.getItem(k)){raw=localStorage.getItem(k);fromOld=true;break}
+    }
+  }
+  if(raw){
+    try{
+      const p=JSON.parse(raw);
+      st={...st,...p,showValues:false};
+      st.plants=(st.plants||[]).map(x=>{
+        const photos=Array.isArray(x.photos)?x.photos:(x.photo?[{src:x.photo,date:x.acq||x.acquired||today()}]:[]);
+        return{
+          id:x.id||Date.now().toString(),name:x.name||'',genre:x.genre||'Outra',stage:x.stage||'Ativa',
+          acq:x.acq||x.acquired||'',price:x.price||'',sup:x.sup||x.supplier||'',
+          fertType:x.fertType||'MaxSea 16-16-16',fertDays:x.fertDays||(x.maintType==='Adubação'?x.maintDays:15)||15,
+          lastFert:x.lastFert||(x.maintType==='Adubação'?x.lastMaint:'')||'',
+          maintType:x.maintType&&x.maintType!=='Adubação'?x.maintType:'Poda / Limpeza',
+          maintDays:x.maintType&&x.maintType!=='Adubação'?(x.maintDays||60):60,
+          lastMaint:x.maintType&&x.maintType!=='Adubação'?(x.lastMaint||''):'',
+          sub:x.sub||x.substrate||'Sphagnum puro',subDate:x.subDate||x.acq||x.acquired||'',subM:x.subM||x.subMonths||'24',
+          notes:x.notes||'',photos,photo:photos.length?photos[0].src:''
+        };
+      });
+      if(fromOld) save();
+      else updateMemBadge(raw);
+    }catch(e){console.error(e)}
+  }
+  if(st.light)document.body.classList.add('light');
+  updateValUI();updateViewUI();renderSup();renderWater();render();
+  setTimeout(autoOptimizeOldPhotos,400);
+}
+
+function selGenre(g){
+  st.genre=g;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.g===g));
+  render();
+}
+function clearFilters(){byId('fSearch').value='';byId('fStage').value='Todas';byId('fAlert').value='Todos';selGenre('Todas')}
+
+function render(){
+  const q=byId('fSearch').value.trim().toLowerCase(),fSt=byId('fStage').value,fAl=byId('fAlert').value;
+  byId('stTot').textContent=st.plants.length;
+  let pen=0,inv=0;
+  st.plants.forEach(p=>{
+    inv+=parseFloat(p.price)||0;
+    const f=cycleInfo(p.lastFert,p.fertDays,p.fertType==='Não adubar'||p.stage==='Em Dormência');
+    const m=cycleInfo(p.lastMaint,p.maintDays),s=subInfo(p);
+    if(f.st!=='ok'||m.st!=='ok'||s.st!=='ok')pen++;
+  });
+  byId('stPen').textContent=pen;
+  byId('valMini').textContent=inv.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+  const list=st.plants.filter(p=>{
+    if(st.genre!=='Todas'&&p.genre!==st.genre)return false;
+    if(fSt!=='Todas'&&p.stage!==fSt)return false;
+    const f=cycleInfo(p.lastFert,p.fertDays,p.fertType==='Não adubar'||p.stage==='Em Dormência');
+    const m=cycleInfo(p.lastMaint,p.maintDays),s=subInfo(p);
+    if(fAl==='Fert'&&f.st==='ok')return false;
+    if(fAl==='Maint'&&m.st==='ok')return false;
+    if(fAl==='Sub'&&s.st==='ok')return false;
+    if(q){
+      const hay=`${p.name} ${p.genre} ${p.stage} ${p.fertType} ${p.maintType} ${p.sub} ${p.sup} ${p.notes}`.toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+
+  byId('stSel').textContent=list.length;
+  const lbl=[];
+  if(st.genre!=='Todas')lbl.push(st.genre);
+  if(fSt!=='Todas')lbl.push(fSt);
+  if(q)lbl.push(`"${q}"`);
+  byId('stSelLbl').textContent=lbl.length?lbl.join(' • '):'Todas (Filtro)';
+
+  const grid=byId('pGrid');
+  if(!list.length){grid.innerHTML='<div class="empty full">Nenhuma planta encontrada.</div>';return}
+  const col=x=>x==='late'?'var(--err)':x==='warn'?'var(--warn)':'var(--pri)';
+
+  if(st.list){
+    grid.innerHTML=list.map(p=>{
+      const noFert=p.fertType==='Não adubar'||p.stage==='Em Dormência';
+      const f=cycleInfo(p.lastFert,p.fertDays,noFert),m=cycleInfo(p.lastMaint,p.maintDays),s=subInfo(p);
+      const cover=p.photos&&p.photos.length?p.photos[0].src:p.photo;
+      return`<div class="list-row">
+        ${cover?`<img class="list-thumb" src="${cover}" alt="${p.name}" onclick="openGal('${p.id}')"/>`:''}
+        <div class="list-info">
+          <div class="list-head"><span class="list-name">${p.name}</span><span class="badge st">${p.stage}</span></div>
+          <div class="list-meta">
+            <span style="color:${noFert?'var(--mut)':col(f.st)}">🧪 ${noFert?'Pausada':`${f.next} (${f.txt})`}</span>
+            <span style="color:${col(m.st)}">🛠️ ${m.next} (${m.txt})</span>
+            <span style="color:${col(s.st)}">🪴 Troca: ${s.due} (${s.txt})</span>
+          </div>
+        </div>
+        <div class="list-act">
+          <button type="button" class="sm" onclick="openGal('${p.id}')">📷${(p.photos||[]).length||''}</button>
+          <button type="button" class="sm" onclick="quickFert('${p.id}')">🧪</button>
+          <button type="button" class="sm" onclick="quickMaint('${p.id}')">🛠️</button>
+          <button type="button" class="sm" onclick="editPlant('${p.id}')">✏️</button>
+          <button type="button" class="sm err" onclick="delPlant('${p.id}')">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  grid.innerHTML=list.map(p=>{
+    const noFert=p.fertType==='Não adubar'||p.stage==='Em Dormência';
+    const f=cycleInfo(p.lastFert,p.fertDays,noFert),m=cycleInfo(p.lastMaint,p.maintDays),s=subInfo(p);
+    const prc=st.showValues&&p.price?` • R$${parseFloat(p.price).toFixed(0)}`:'';
+    const pArr=p.photos||[],cover=pArr.length?pArr[0].src:p.photo;
+
+    return`<div class="card">
+      ${cover?`<div class="photo-wrap" onclick="openGal('${p.id}')"><img class="photo" src="${cover}" alt="${p.name}"/><span class="photo-cnt">📷 ${pArr.length} ${pArr.length>1?'fotos':'foto'} • ampliar</span></div>`:''}
+      <div class="p-body">
+        <div class="p-top">
+          <div class="p-title">${p.name}</div>
+          <div class="badges"><span class="badge">${p.genre}</span><span class="badge st">${p.stage}</span></div>
+        </div>
+        <div class="tech-grid">
+          <div class="t-cell"><div class="t-lbl">🧪 Adubação</div><div class="t-val">${p.fertType}</div><div class="t-sub" style="color:${noFert?'var(--mut)':col(f.st)}">${noFert?'Pausada':`${f.next} (${f.txt})`}</div></div>
+          <div class="t-cell"><div class="t-lbl">🛠️ Manutenção</div><div class="t-val">${p.maintType}</div><div class="t-sub" style="color:${col(m.st)}">${m.next} (${m.txt})</div></div>
+          <div class="t-cell"><div class="t-lbl">🪴 Substrato (${p.subM}m)</div><div class="t-val">${p.sub}</div><div class="t-sub" style="color:${col(s.st)}">${s.due} (${s.txt})</div></div>
+          <div class="t-cell"><div class="t-lbl">📅 Cultivo & Origem</div><div class="t-val">${p.acq?`${fmtBR(p.acq)} (${diffText(p.acq)})`:'Sem data'}</div><div class="t-sub" style="color:var(--mut)">${p.sup||'—'}${prc}</div></div>
+        </div>
+        ${p.notes?`<div style="font-size:.72rem;color:var(--mut);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">"${p.notes}"</div>`:''}
+        <div class="c-act">
+          <button type="button" class="sm" onclick="quickFert('${p.id}')">🧪 Adubar</button>
+          <button type="button" class="sm" onclick="quickMaint('${p.id}')">🛠️ Manut.</button>
+          <button type="button" class="sm" onclick="quickSub('${p.id}')">🔄 Substr.</button>
+          <button type="button" class="sm" onclick="openGal('${p.id}')" style="margin-left:auto">📷</button>
+          <button type="button" class="sm" onclick="editPlant('${p.id}')">✏️</button>
+          <button type="button" class="sm err" onclick="delPlant('${p.id}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let galPid=null,galIdx=0;
+function openGal(id){
+  const p=st.plants.find(x=>x.id===id);if(!p)return;
+  if(!Array.isArray(p.photos))p.photos=p.photo?[{src:p.photo,date:p.acq||today()}]:[];
+  galPid=id;galIdx=0;byId('galTitle').textContent=p.name;renderGal();togM('mGal',1);
+}
+function renderGal(){
+  const p=st.plants.find(x=>x.id===galPid);if(!p)return;
+  const arr=p.photos||[];
+  byId('galSub').textContent=`${arr.length} ${arr.length===1?'foto no histórico':'fotos no histórico'}`;
+  const img=byId('galImg'),prev=byId('galPrev'),next=byId('galNext'),meta=byId('galMeta'),covBtn=byId('btnSetCover'),th=byId('galThumbs');
+  if(!arr.length){img.style.display='none';prev.style.display='none';next.style.display='none';meta.textContent='Sem fotos. Clique em "+ Foto".';covBtn.style.display='none';th.innerHTML='';return}
+  if(galIdx>=arr.length)galIdx=arr.length-1;
+  if(galIdx<0)galIdx=0;
+  const cur=arr[galIdx];
+  img.style.display='block';img.src=cur.src;
+  prev.style.display=arr.length>1?'inline-flex':'none';
+  next.style.display=arr.length>1?'inline-flex':'none';
+  meta.textContent=`Foto ${galIdx+1}/${arr.length} • ${fmtBR(cur.date)}${galIdx===0?' (Capa)':''}`;
+  covBtn.style.display=galIdx===0?'none':'inline-flex';
+  th.innerHTML=arr.map((it,i)=>`<img src="${it.src}" class="g-th ${i===galIdx?'active':''}" onclick="galIdx=${i};renderGal()"/>`).join('');
+}
+function stepGal(d){const p=st.plants.find(x=>x.id===galPid);if(!p||!p.photos.length)return;galIdx=(galIdx+d+p.photos.length)%p.photos.length;renderGal()}
+function addGalPhoto(e){
+  const f=e.target.files[0];if(!f)return;
+  const p=st.plants.find(x=>x.id===galPid);if(!p)return;
+  compress(f,src=>{
+    p.photos.unshift({src,date:today()});
+    if(save()){galIdx=0;renderGal();render();toast('📷 Foto salva (compactada)!')}
+    else{p.photos.shift()}
+  });
+  e.target.value='';
+}
+function setGalCover(){
+  const p=st.plants.find(x=>x.id===galPid);if(!p||galIdx<=0)return;
+  const[chosen]=p.photos.splice(galIdx,1);p.photos.unshift(chosen);galIdx=0;save();renderGal();render();toast('⭐ Capa atualizada!');
+}
+function delGalPhoto(){
+  const p=st.plants.find(x=>x.id===galPid);if(!p||!p.photos.length)return;
+  if(!confirm('Excluir esta foto?'))return;
+  p.photos.splice(galIdx,1);save();renderGal();render();toast('Foto removida.');
+}
+
+function quickFert(id){const p=st.plants.find(x=>x.id===id);if(!p)return;p.lastFert=today();save();render();toast(`🧪 Adubação: ${p.name}`)}
+function quickMaint(id){const p=st.plants.find(x=>x.id===id);if(!p)return;p.lastMaint=today();save();render();toast(`🛠️ Manutenção: ${p.name}`)}
+function quickSub(id){const p=st.plants.find(x=>x.id===id);if(!p)return;if(confirm(`Trocar substrato hoje para "${p.name}"?`)){p.subDate=today();save();render();toast(`🪴 Substrato: ${p.name}`)}}
+function delPlant(id){if(confirm('Excluir esta planta?')){st.plants=st.plants.filter(x=>x.id!==id);save();render();toast('Planta excluída.')}}
+
+function toggleCustom(selId,wrapId,inId){const isO=byId(selId).value==='Outro';byId(wrapId).style.display=isO?'block':'none';if(!isO)byId(inId).value=''}
+
+function openPlant(){
+  byId('fPlant').reset();byId('pId').value='';byId('pPhoto').value='';byId('mTitle').textContent='Nova Planta';
+  const t=today();byId('pAcq').value=t;byId('pLastFert').value=t;byId('pLastMaint').value=t;byId('pSubDate').value=t;
+  byId('wFertCust').style.display='none';byId('wSubCust').style.display='none';
+  byId('priceMaskedBox').style.display='none';byId('pPrice').style.display='block';
+  fillSupSelect();togM('mPlant',1);byId('mPlant').querySelector('.m-scroll').scrollTop=0;
+}
+function closePlant(){byId('fPlant').reset();byId('pId').value='';togM('mPlant',0)}
+
+function editPlant(id){
+  const p=st.plants.find(x=>x.id===id);if(!p)return;
+  byId('fPlant').reset();byId('pPhoto').value='';fillSupSelect();
+  byId('pId').value=p.id;byId('mTitle').textContent='Editar Planta';
+  byId('pName').value=p.name;byId('pGenre').value=p.genre;byId('pStage').value=p.stage;
+  byId('pAcq').value=p.acq||'';byId('pPrice').value=p.price||'';byId('pSup').value=p.sup||'';
+  if(p.price&&!st.showValues){byId('priceMaskedBox').style.display='flex';byId('pPrice').style.display='none'}
+  else{byId('priceMaskedBox').style.display='none';byId('pPrice').style.display='block'}
+  if(FERT_PRESETS.includes(p.fertType)){byId('pFertType').value=p.fertType;byId('wFertCust').style.display='none'}
+  else{byId('pFertType').value='Outro';byId('wFertCust').style.display='block';byId('pFertCust').value=p.fertType}
+  byId('pFertDays').value=p.fertDays||15;byId('pLastFert').value=p.lastFert||'';
+  byId('pMaintType').value=p.maintType||'Poda / Limpeza';byId('pMaintDays').value=p.maintDays||60;byId('pLastMaint').value=p.lastMaint||'';
+  if(SUB_PRESETS.includes(p.sub)){byId('pSub').value=p.sub;byId('wSubCust').style.display='none'}
+  else{byId('pSub').value='Outro';byId('wSubCust').style.display='block';byId('pSubCust').value=p.sub}
+  byId('pSubDate').value=p.subDate||'';byId('pSubM').value=p.subM||'24';byId('pNotes').value=p.notes||'';
+  togM('mPlant',1);byId('mPlant').querySelector('.m-scroll').scrollTop=0;
+}
+
+let pinAction='toggle';
+function revealEditPrice(){pinAction='editPrice';openPinModal()}
+function toggleVals(){
+  if(st.showValues){st.showValues=false;updateValUI();render();toast('🔒 Valores ocultados.');return}
+  pinAction='toggle';openPinModal();
+}
+function openPinModal(){
+  byId('pinInput').value='';
+  byId('pinTitle').textContent=st.valPin?'🔒 Senha dos Valores':'🔐 Criar Senha dos Valores';
+  byId('pinHint').textContent=st.valPin?'Digite sua senha:':'Defina uma senha para proteger seus valores:';
+  togM('mPin',1);setTimeout(()=>byId('pinInput').focus(),60);
+}
+function submitPin(e){
+  e.preventDefault();const val=byId('pinInput').value.trim();if(!val)return;
+  if(!st.valPin){st.valPin=val;save();toast('🔐 Senha cadastrada!')}
+  else if(val!==st.valPin){toast('Senha incorreta!',true);byId('pinInput').value='';byId('pinInput').focus();return}
+  togM('mPin',0);
+  if(pinAction==='editPrice'){byId('priceMaskedBox').style.display='none';byId('pPrice').style.display='block';byId('pPrice').focus()}
+  else{st.showValues=true;updateValUI();render();toast('🔓 Valores liberados!')}
+}
+
+function savePlant(e){
+  e.preventDefault();
+  const id=byId('pId').value,ex=id?st.plants.find(x=>x.id===id):null;
+  const fertSel=byId('pFertType').value,fertType=fertSel==='Outro'?(byId('pFertCust').value.trim()||'Outro'):fertSel;
+  const subSel=byId('pSub').value,sub=subSel==='Outro'?(byId('pSubCust').value.trim()||'Outro'):subSel;
+
+  const done=newSrc=>{
+    const prevPhotos=ex&&Array.isArray(ex.photos)?[...ex.photos]:[];
+    if(newSrc)prevPhotos.unshift({src:newSrc,date:today()});
+    const obj={
+      id:id||Date.now().toString(),name:byId('pName').value.trim(),genre:byId('pGenre').value,stage:byId('pStage').value,
+      acq:byId('pAcq').value,price:byId('pPrice').value,sup:byId('pSup').value,
+      fertType,fertDays:byId('pFertDays').value,lastFert:byId('pLastFert').value,
+      maintType:byId('pMaintType').value,maintDays:byId('pMaintDays').value,lastMaint:byId('pLastMaint').value,
+      sub,subDate:byId('pSubDate').value,subM:byId('pSubM').value,notes:byId('pNotes').value.trim(),photos:prevPhotos
+    };
+    const backupPlants=[...st.plants];
+    if(ex)Object.assign(ex,obj);else st.plants.unshift(obj);
+    if(save()){closePlant();render();toast(ex?'✓ Planta atualizada!':'🌱 Planta cadastrada!')}
+    else{st.plants=backupPlants}
+  };
+  const fi=byId('pPhoto');
+  if(fi.files&&fi.files[0])compress(fi.files[0],done);else done(undefined);
+}
+
+function openBatch(){byId('fBatch').reset();byId('bDate').value=today();byId('wBFert').style.display='none';togM('mBatch',1)}
+function applyBatch(e){
+  e.preventDefault();
+  const tgt=byId('bTarget').value,dt=byId('bDate').value||today(),nt=byId('bNotes').value.trim();
+  const fSel=byId('bFert').value,fName=fSel==='Outro'?(byId('bFertCust').value.trim()||'Outro'):fSel;
+  let c=0;
+  st.plants.forEach(p=>{
+    const noF=p.fertType==='Não adubar'||p.stage==='Em Dormência';
+    let ok=tgt==='all'?true:tgt==='active'?!noF:tgt==='pending'?!noF&&cycleInfo(p.lastFert,p.fertDays).st!=='ok':p.genre===tgt;
+    if(ok){p.lastFert=dt;if(fName!=='keep')p.fertType=fName;if(nt)p.notes=p.notes?`${p.notes} [${fmtBR(dt)}: ${nt}]`:`[${fmtBR(dt)}: ${nt}]`;c++}
+  });
+  save();togM('mBatch',0);render();toast(`🧪 Adubação em ${c} planta(s)!`);
+}
+
+function openWater(){byId('wPpm').value='';renderWater();togM('mWater',1);setTimeout(()=>byId('wPpm').focus(),50)}
+function addWater(e){
+  e.preventDefault();const ppm=byId('wPpm').value.trim();if(!ppm)return;
+  st.waterLogs.unshift({id:Date.now(),date:fmtBR(today()),src:byId('wSrc').value,ppm});
+  byId('wPpm').value='';byId('wPpm').focus();save();renderWater();toast(`💧 ${ppm} PPM registrado!`);
+}
+function delWater(id){st.waterLogs=st.waterLogs.filter(x=>x.id!==id);save();renderWater()}
+function renderWater(){
+  byId('wLogs').innerHTML=st.waterLogs.length?st.waterLogs.map(w=>`<div class="log-item"><span><strong>${w.src||w.source}</strong> • ${w.ppm} PPM <small style="color:var(--mut)">(${w.date})</small></span><button type="button" class="sm err" onclick="delWater(${w.id})">✕</button></div>`).join(''):'<div style="text-align:center;color:var(--mut);font-size:.8rem;padding:8px">Sem registros.</div>';
+}
+
+function openSup(){byId('nSup').value='';renderSup();togM('mSup',1);setTimeout(()=>byId('nSup').focus(),50)}
+function addSup(e){
+  e.preventDefault();const inp=byId('nSup'),v=inp.value.trim();if(!v)return;
+  if(st.suppliers.some(s=>s.toLowerCase()===v.toLowerCase())){toast('Já cadastrado!',true);inp.value='';return}
+  st.suppliers.push(v);inp.value='';inp.focus();save();renderSup();fillSupSelect();toast(`🏪 "${v}" adicionado!`);
+}
+function delSup(i){st.suppliers.splice(i,1);save();renderSup();fillSupSelect()}
+function renderSup(){
+  byId('sLogs').innerHTML=st.suppliers.length?st.suppliers.map((s,i)=>`<div class="log-item"><span>${s}</span><button type="button" class="sm err" onclick="delSup(${i})">✕</button></div>`).join(''):'<div style="text-align:center;color:var(--mut);font-size:.8rem;padding:8px">Sem fornecedores.</div>';
+}
+function fillSupSelect(){
+  const sel=byId('pSup'),cur=sel.value;
+  sel.innerHTML='<option value="">Selecione...</option>'+st.suppliers.map(s=>`<option value="${s}">${s}</option>`).join('');
+  if(st.suppliers.includes(cur))sel.value=cur;
+}
+
+function toggleView(){st.list=!st.list;updateViewUI();save();render()}
+function toggleTheme(){st.light=!st.light;document.body.classList.toggle('light',st.light);save()}
+
+function exportCSV(){
+  const h=['Especie','Genero','Estagio','Adubo','Ultima Adubacao','Manutencao','Ultima Manutencao','Substrato','Replantio','Fornecedor','Valor','Notas'];
+  const r=st.plants.map(p=>[p.name,p.genre,p.stage,p.fertType,p.lastFert,p.maintType,p.lastMaint,p.sub,p.subDate,p.sup,p.price,p.notes].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(';'));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+[h.join(';'),...r].join('\n')],{type:'text/csv;charset=utf-8;'}));
+  a.download=`meu-cultivo-${today()}.csv`;a.click();toast('📊 Excel/CSV exportado!');
+}
+function exportJSON(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({...st,showValues:false},null,2)],{type:'application/json'}));
+  a.download=`backup-cultivo-${today()}.json`;a.click();toast('⬇ Backup gerado!');
+}
+function importJSON(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{st={...st,...JSON.parse(ev.target.result),showValues:false};save();load();toast('⬆ Backup restaurado!')}
+    catch{toast('Arquivo inválido.',true)}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+load();
+</script>
+</body>
+</html>
