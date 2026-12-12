@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b0e0c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Meu Cultivo" />
+<title>Meu Cultivo</title>
+<style>
+  :root {
+    --bg: #0b0e0c;
+    --surface: #141916;
+    --surface-2: #1c241f;
+    --border: #26312a;
+    --text: #eef4f0;
+    --muted: #8fa396;
+    --primary: #2ecc71;
+    --primary-text: #07120b;
+    --danger: #e74c3c;
+    --warning: #f1c40f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 140px 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 14, 12, 0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 10px;
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:active { opacity: 0.75; }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-text);
+    border-color: var(--primary);
+  }
+  .btn-danger {
+    background: rgba(231, 76, 60, 0.15);
+    color: #ff7675;
+    border-color: rgba(231, 76, 60, 0.4);
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 10px;
+    scrollbar-width: none;
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+  .container { padding: 14px 16px; max-width: 760px; margin: 0 auto; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-val { font-size: 16px; font-weight: 700; color: var(--primary); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .plant-list { display: flex; flex-direction: column; gap: 10px; }
+  .plant-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .plant-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    object-fit: cover;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--muted);
+  }
+  .plant-info { flex: 1; min-width: 0; }
+  .plant-name {
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .plant-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 99px;
+    margin-top: 6px;
+  }
+  .badge-ok { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+  .badge-warn { background: rgba(241, 196, 15, 0.15); color: #f1c40f; }
+  .badge-late { background: rgba(231, 76, 60, 0.18); color: #ff7675; }
+
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.82);
+    overflow-y: auto;
+    padding: 16px 14px 120px;
+  }
+  .modal-bg.open { display: block; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2 { margin: 0; font-size: 17px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .history-item {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .gallery-grid img {
+    width: 100%;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <h1>🌱 Meu Cultivo</h1>
+    <button type="button" class="btn btn-primary" onclick="openPlantModal()">+ Planta</button>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="btn" onclick="openBulkModal()">🧪 Adubar Todas</button>
+    <button type="button" class="btn" onclick="togglePrices()">🔒 Valores</button>
+    <button type="button" class="btn" onclick="openSuppliersModal()">🏪 Fornecedores</button>
+    <button type="button" class="btn" onclick="exportCSV()">📊 Excel</button>
+    <button type="button" class="btn" onclick="exportBackup()">⬇ Backup</button>
+    <button type="button" class="btn" onclick="document.getElementById('restoreInput').click()">⬆ Restaurar</button>
+    <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="importBackup(event)" />
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-val" id="statTotal">0</div>
+      <div class="stat-lbl">Plantas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statDue">0</div>
+      <div class="stat-lbl">Manutenção</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statInvest">••••</div>
+      <div class="stat-lbl">Investido</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="Buscar espécie ou híbrido..." oninput="render()" />
+    <select id="groupFilter" style="max-width: 140px;" onchange="render()">
+      <option value="">Todas</option>
+      <option value="Nepenthes">Nepenthes</option>
+      <option value="Sarracenia">Sarracenia</option>
+      <option value="Dionaea">Dionaea</option>
+      <option value="Drosera">Drosera</option>
+      <option value="Outra">Outra</option>
+    </select>
+  </div>
+
+  <div class="plant-list" id="plantList"></div>
+</div>
+
+<!-- MODAL CADASTRO / EDIÇÃO -->
+<div class="modal-bg" id="plantModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="plantModalTitle">Nova Planta</h2>
+      <button type="button" class="btn" onclick="closeModal('plantModal')">✕</button>
+    </div>
+    <input type="hidden" id="editId" />
+    <div class="field">
+      <label>Espécie / Híbrido *</label>
+      <input type="text" id="pName" placeholder="Ex: Nepenthes platychila" />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Gênero / Grupo</label>
+        <select id="pGroup">
+          <option value="Nepenthes">Nepenthes</option>
+          <option value="Sarracenia">Sarracenia</option>
+          <option value="Dionaea">Dionaea</option>
+          <option value="Drosera">Drosera</option>
+          <option value="Outra">Outra</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Data de Aquisição</label>
+        <input type="date" id="pDate" />
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Fornecedor</label>
+        <select id="pSupplier"></select>
+      </div>
+      <div class="field">
+        <label>Valor Pago (R$)</label>
+        <input type="number" step="0.01" id="pPrice" placeholder="0.00" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Substrato</label>
+      <input type="text" id="pSubstrate" placeholder="Ex: Sphagnum vivo + perlita" />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Tipo de Manutenção</label>
+        <select id="pMaintType">
+          <option value="Adubação">Adubação</option>
+          <option value="Rega">Rega</option>
+          <option value="Troca de Substrato">Troca de Substrato</option>
+          <option value="Controle Preventivo">Controle Preventivo</option>
+          <option value="Manutenção Geral">Manutenção Geral</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Intervalo (dias)</label>
+        <input type="number" id="pInterval" value="15" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Última Manutenção Realizada</label>
+      <input type="date" id="pLastMaint" />
+    </div>
+    <div class="field">
+      <label>Foto da Planta</label>
+      <input type="file" id="pPhoto" accept="image/*" />
+    </div>
+    <div class="field">
+      <label>Observações</label>
+      <textarea id="pNotes" rows="2"></textarea>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="savePlant()">Salvar Planta</button>
+  </div>
+</div>
+
+<!-- MODAL DETALHES DA PLANTA -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal-box" id="detailContent"></div>
+</div>
+
+<!-- MODAL ADUBAR TODAS -->
+<div class="modal-bg" id="bulkModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>🧪 Adubar em Lote</h2>
+      <button type="button" class="btn" onclick="closeModal('bulkModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Aplicar em quais plantas?</label>
+      <select id="bulkTarget">
+        <option value="all">Todas as plantas</option>
+        <option value="due">Apenas pendentes / atrasadas</option>
+        <option value="Nepenthes">Somente Nepenthes</option>
+        <option value="Sarracenia">Somente Sarracenia</option>
+        <option value="Dionaea">Somente Dionaea</option>
+        <option value="Drosera">Somente Drosera</option>
+      </select>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Data da Aplicação</label>
+        <input type="date" id="bulkDate" />
+      </div>
+      <div class="field">
+        <label>PPM / Concentração</label>
+        <input type="text" id="bulkPpm" placeholder="Ex: 150 ppm" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Produto / Detalhes</label>
+      <input type="text" id="bulkNote" placeholder="Ex: MaxSea foliar" />
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="applyBulkFertilization()">Confirmar Adubação</button>
+  </div>
+</div>
+
+<!-- MODAL FORNECEDORES -->
+<div class="modal-bg" id="suppliersModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>🏪 Fornecedores</h2>
+      <button type="button" class="btn" onclick="closeModal('suppliersModal')">✕</button>
+    </div>
+    <div class="filters">
+      <input type="text" id="newSupplierName" placeholder="Nome do fornecedor..." />
+      <button type="button" class="btn btn-primary" onclick="addSupplier()">Adicionar</button>
+    </div>
+    <div id="suppliersList"></div>
+  </div>
+</div>
+
+<script>
+  var STORAGE_KEY = 'meu_cultivo_v8_data';
+  var SUPPLIERS_KEY = 'meu_cultivo_v8_suppliers';
+  var PASS_KEY = 'meu_cultivo_v8_pass';
+
+  var plants = [];
+  var suppliers = ['Cultivo Próprio', 'Orquidário / Viveiro', 'Colecionador'];
+  var showPrices = false;
+  var currentDetailId = null;
+
+  function loadData() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) plants = JSON.parse(raw);
+      var sup = localStorage.getItem(SUPPLIERS_KEY);
+      if (sup) suppliers = JSON.parse(sup);
+    } catch (e) {
+      plants = [];
+    }
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(plants));
+      localStorage.setItem(SUPPLIERS_KEY, JSON.stringify(suppliers));
+    } catch (e) {
+      alert('Aviso: espaço cheio no navegador. Tente fazer backup e usar fotos menores.');
+    }
+  }
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function getMaintStatus(p) {
+    var interval = parseInt(p.interval, 10) || 15;
+    var last = p.lastMaint || p.date || todayStr();
+    var lastDate = new Date(last + 'T00:00:00');
+    var nextDate = new Date(lastDate.getTime() + interval * 86400000);
+    var now = new Date(todayStr() + 'T00:00:00');
+    var diffDays = Math.round((nextDate - now) / 86400000);
+    var tipo = p.maintType || 'Manutenção';
+
+    if (diffDays < 0) {
+      return { text: tipo + ': atrasada há ' + Math.abs(diffDays) + 'd', cls: 'badge-late', due: true };
+    } else if (diffDays === 0) {
+      return { text: tipo + ': vence hoje!', cls: 'badge-warn', due: true };
+    } else if (diffDays <= 3) {
+      return { text: tipo + ': faltam ' + diffDays + 'd', cls: 'badge-warn', due: false };
+    }
+    return { text: tipo + ': faltam ' + diffDays + ' dias', cls: 'badge-ok', due: false };
+  }
+
+  function render() {
+    var q = document.getElementById('searchInput').value.toLowerCase();
+    var grp = document.getElementById('groupFilter').value;
+    var list = document.getElementById('plantList');
+    list.innerHTML = '';
+
+    var dueCount = 0;
+    var totalInvest = 0;
+
+    for (var i = 0; i < plants.length; i++) {
+      var p = plants[i];
+      totalInvest += parseFloat(p.price) || 0;
+      var st = getMaintStatus(p);
+      if (st.due) dueCount++;
+
+      if (q && p.name.toLowerCase().indexOf(q) === -1) continue;
+      if (grp && p.group !== grp) continue;
+
+      var card = document.createElement('div');
+      card.className = 'plant-card';
+      card.setAttribute('data-id', p.id);
+      card.onclick = function() { openDetail(this.getAttribute('data-id')); };
+
+      var thumbHtml = (p.photos && p.photos.length > 0)
+        ? '<img class="plant-thumb" src="' + p.photos[p.photos.length - 1] + '" alt="" />'
+        : '<div class="plant-thumb">🌿</div>';
+
+      var priceTag = showPrices && p.price ? ' • R$ ' + parseFloat(p.price).toFixed(2) : '';
+
+      card.innerHTML = thumbHtml +
+        '<div class="plant-info">' +
+          '<div class="plant-name">' + escapeHtml(p.name) + '</div>' +
+          '<div class="plant-meta">' + escapeHtml(p.group || '') + (p.supplier ? ' • ' + escapeHtml(p.supplier) : '') + priceTag + '</div>' +
+          '<span class="badge ' + st.cls + '">' + st.text + '</span>' +
+        '</div>';
+
+      list.appendChild(card);
+    }
+
+    document.getElementById('statTotal').textContent = plants.length;
+    document.getElementById('statDue').textContent = dueCount;
+    document.getElementById('statInvest').textContent = showPrices ? ('R$ ' + totalInvest.toFixed(2)) : '••••';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function(m) {
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m];
+    });
+  }
+
+  function openModal(id) {
+    document.getElementById(id).className = 'modal-bg open';
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).className = 'modal-bg';
+  }
+
+  function populateSupplierSelect(selected) {
+    var sel = document.getElementById('pSupplier');
+    sel.innerHTML = '<option value="">-- Selecione --</option>';
+    for (var i = 0; i < suppliers.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = suppliers[i];
+      opt.textContent = suppliers[i];
+      if (suppliers[i] === selected) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+
+  function openPlantModal(id) {
+    document.getElementById('editId').value = id || '';
+    document.getElementById('pPhoto').value = '';
+    if (id) {
+      var p = findPlant(id);
+      if (!p) return;
+      document.getElementById('plantModalTitle').textContent = 'Editar Planta';
+      document.getElementById('pName').value = p.name || '';
+      document.getElementById('pGroup').value = p.group || 'Nepenthes';
+      document.getElementById('pDate').value = p.date || '';
+      populateSupplierSelect(p.supplier || '');
+      document.getElementById('pPrice').value = p.price || '';
+      document.getElementById('pSubstrate').value = p.substrate || '';
+      document.getElementById('pMaintType').value = p.maintType || 'Adubação';
+      document.getElementById('pInterval').value = p.interval || 15;
+      document.getElementById('pLastMaint').value = p.lastMaint || '';
+      document.getElementById('pNotes').value = p.notes || '';
+    } else {
+      document.getElementById('plantModalTitle').textContent = 'Nova Planta';
+      document.getElementById('pName').value = '';
+      document.getElementById('pGroup').value = 'Nepenthes';
+      document.getElementById('pDate').value = todayStr();
+      populateSupplierSelect('');
+      document.getElementById('pPrice').value = '';
+      document.getElementById('pSubstrate').value = '';
+      document.getElementById('pMaintType').value = 'Adubação';
+      document.getElementById('pInterval').value = 15;
+      document.getElementById('pLastMaint').value = todayStr();
+      document.getElementById('pNotes').value = '';
+    }
+    openModal('plantModal');
+  }
+
+  function compressImage(file, callback) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement('canvas');
+        var max = 600;
+        var w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function savePlant() {
+    var name = document.getElementById('pName').value.trim();
+    if (!name) { alert('Digite o nome da espécie ou híbrido.'); return; }
+
+    var id = document.getElementById('editId').value;
+    var fileInput = document.getElementById('pPhoto');
+
+    function finishSave(photoData) {
+      if (id) {
+        var p = findPlant(id);
+        if (p) {
+          p.name = name;
+          p.group = document.getElementById('pGroup').value;
+          p.date = document.getElementById('pDate').value;
+          p.supplier = document.getElementById('pSupplier').value;
+          p.price = document.getElementById('pPrice').value;
+          p.substrate = document.getElementById('pSubstrate').value;
+          p.maintType = document.getElementById('pMaintType').value;
+          p.interval = document.getElementById('pInterval').value;
+          p.lastMaint = document.getElementById('pLastMaint').value;
+          p.notes = document.getElementById('pNotes').value;
+          if (photoData) {
+            if (!p.photos) p.photos = [];
+            p.photos.push(photoData);
+          }
+        }
+      } else {
+        plants.unshift({
+          id: String(Date.now()),
+          name: name,
+          group: document.getElementById('pGroup').value,
+          date: document.getElementById('pDate').value,
+          supplier: document.getElementById('pSupplier').value,
+          price: document.getElementById('pPrice').value,
+          substrate: document.getElementById('pSubstrate').value,
+          maintType: document.getElementById('pMaintType').value,
+          interval: document.getElementById('pInterval').value,
+          lastMaint: document.getElementById('pLastMaint').value,
+          notes: document.getElementById('pNotes').value,
+          photos: photoData ? [photoData] : [],
+          history: []
+        });
+      }
+      saveData();
+      render();
+      closeModal('plantModal');
+    }
+
+    if (fileInput.files && fileInput.files[0]) {
+      compressImage(fileInput.files[0], finishSave);
+    } else {
+      finishSave(null);
+    }
+  }
+
+  function findPlant(id) {
+    for (var i = 0; i < plants.length; i++) {
+      if (plants[i].id === id) return plants[i];
+    }
+    return null;
+  }
+
+  function openDetail(id) {
+    currentDetailId = id;
+    var p = findPlant(id);
+    if (!p) return;
+    var st = getMaintStatus(p);
+
+    var histHtml = '';
+    var hist = p.history || [];
+    if (hist.length === 0) {
+      histHtml = '<div style="color:var(--muted); font-size:13px;">Nenhum manejo registrado ainda.</div>';
+    } else {
+      for (var i = hist.length - 1; i >= 0; i--) {
+        histHtml += '<div class="history-item"><strong>' + escapeHtml(hist[i].date) + ' - ' + escapeHtml(hist[i].type) + '</strong>' +
+          (hist[i].ppm ? ' (' + escapeHtml(hist[i].ppm) + ')' : '') +
+          (hist[i].note ? '<br><span style="color:var(--muted)">' + escapeHtml(hist[i].note) + '</span>' : '') + '</div>';
+      }
+    }
+
+    var photosHtml = '';
+    if (p.photos && p.photos.length > 0) {
+      photosHtml = '<div class="gallery-grid">';
+      for (var j = 0; j < p.photos.length; j++) {
+        photosHtml += '<img src="' + p.photos[j] + '" alt="" />';
+      }
+      photosHtml += '</div>';
+    }
+
+    document.getElementById('detailContent').innerHTML =
+      '<div class="modal-head">' +
+        '<h2>' + escapeHtml(p.name) + '</h2>' +
+        '<button type="button" class="btn" onclick="closeModal('detailModal')">✕</button>' +
+      '</div>' +
+      '<div style="margin-bottom:10px;"><span class="badge ' + st.cls + '">' + st.text + '</span></div>' +
+      '<div style="font-size:13px; color:var(--muted); line-height:1.6;">' +
+        '<strong>Grupo:</strong> ' + escapeHtml(p.group || '-') + '<br>' +
+        '<strong>Aquisição:</strong> ' + escapeHtml(p.date || '-') + '<br>' +
+        '<strong>Fornecedor:</strong> ' + escapeHtml(p.supplier || '-') + '<br>' +
+        (showPrices ? '<strong>Valor:</strong> R$ ' + (parseFloat(p.price || 0).toFixed(2)) + '<br>' : '') +
+        '<strong>Substrato:</strong> ' + escapeHtml(p.substrate || '-') + '<br>' +
+        '<strong>Obs:</strong> ' + escapeHtml(p.notes || '-') +
+      '</div>' +
+      photosHtml +
+      '<div style="display:flex; gap:8px; margin:14px 0; flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-primary" onclick="quickMaint('' + p.id + '')">✅ Concluir ' + escapeHtml(p.maintType || 'Manutenção') + '</button>' +
+        '<button type="button" class="btn" onclick="closeModal('detailModal'); openPlantModal('' + p.id + '')">✏️ Editar</button>' +
+        '<button type="button" class="btn btn-danger" onclick="deletePlant('' + p.id + '')">🗑️</button>' +
+      '</div>' +
+      '<div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">' +
+        '<div style="font-weight:700; font-size:14px; margin-bottom:8px;">Registrar Novo Manejo</div>' +
+        '<div class="row-2" style="margin-bottom:8px;">' +
+          '<select id="mType"><option value="Adubação">Adubação</option><option value="Rega">Rega</option><option value="Troca de Substrato">Troca de Substrato</option><option value="Medição PPM/TDS">Medição PPM/TDS</option></select>' +
+          '<input type="text" id="mPpm" placeholder="PPM / TDS (opcional)" />' +
+        '</div>' +
+        '<div class="filters">' +
+          '<input type="text" id="mNote" placeholder="Observação do manejo..." />' +
+          '<button type="button" class="btn btn-primary" onclick="addHistory('' + p.id + '')">Salvar</button>' +
+        '</div>' +
+        '<div style="font-weight:700; font-size:14px; margin:12px 0 8px;">Histórico</div>' + histHtml +
+      '</div>';
+
+    openModal('detailModal');
+  }
+
+  function quickMaint(id) {
+    var p = findPlant(id);
+    if (!p) return;
+    p.lastMaint = todayStr();
+    if (!p.history) p.history = [];
+    p.history.push({ date: todayStr(), type: p.maintType || 'Manutenção', ppm: '', note: 'Manutenção concluída' });
+    saveData();
+    render();
+    openDetail(id);
+  }
+
+  function addHistory(id) {
+    var p = findPlant(id);
+    if (!p) return;
+    var type = document.getElementById('mType').value;
+    var ppm = document.getElementById('mPpm').value.trim();
+    var note = document.getElementById('mNote').value.trim();
+    if (!p.history) p.history = [];
+    p.history.push({ date: todayStr(), type: type, ppm: ppm, note: note });
+    if (type === (p.maintType || 'Adubação')) p.lastMaint = todayStr();
+    saveData();
+    render();
+    openDetail(id);
+  }
+
+  function deletePlant(id) {
+    if (!confirm('Excluir esta planta?')) return;
+    plants = plants.filter(function(item) { return item.id !== id; });
+    saveData();
+    render();
+    closeModal('detailModal');
+  }
+
+  function openBulkModal() {
+    document.getElementById('bulkDate').value = todayStr();
+    openModal('bulkModal');
+  }
+
+  function applyBulkFertilization() {
+    var target = document.getElementById('bulkTarget').value;
+    var date = document.getElementById('bulkDate').value || todayStr();
+    var ppm = document.getElementById('bulkPpm').value.trim();
+    var note = document.getElementById('bulkNote').value.trim();
+    var count = 0;
+
+    for (var i = 0; i < plants.length; i++) {
+      var p = plants[i];
+      var st = getMaintStatus(p);
+      var match = (target === 'all') || (target === 'due' && st.due) || (p.group === target);
+      if (match) {
+        p.lastMaint = date;
+        if (!p.history) p.history = [];
+        p.history.push({ date: date, type: 'Adubação em Lote', ppm: ppm, note: note });
+        count++;
+      }
+    }
+    saveData();
+    render();
+    closeModal('bulkModal');
+    alert('Adubação registrada em ' + count + ' planta(s)!');
+  }
+
+  function togglePrices() {
+    if (showPrices) {
+      showPrices = false;
+      render();
+      return;
+    }
+    var savedPass = localStorage.getItem(PASS_KEY);
+    if (!savedPass) {
+      var created = prompt('Crie uma senha numérica para proteger os valores:');
+      if (created) {
+        localStorage.setItem(PASS_KEY, created);
+        showPrices = true;
+        render();
+      }
+    } else {
+      var attempt = prompt('Digite sua senha para ver os valores:');
+      if (attempt === savedPass) {
+        showPrices = true;
+        render();
+      } else if (attempt !== null) {
+        alert('Senha incorreta.');
+      }
+    }
+  }
+
+  function openSuppliersModal() {
+    renderSuppliers();
+    openModal('suppliersModal');
+  }
+
+  function renderSuppliers() {
+    var div = document.getElementById('suppliersList');
+    div.innerHTML = '';
+    for (var i = 0; i < suppliers.length; i++) {
+      div.innerHTML += '<div class="history-item" style="display:flex; justify-content:space-between; align-items:center;">' +
+        '<span>' + escapeHtml(suppliers[i]) + '</span>' +
+        '<button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="removeSupplier(' + i + ')">✕</button>' +
+      '</div>';
+    }
+  }
+
+  function addSupplier() {
+    var val = document.getElementById('newSupplierName').value.trim();
+    if (!val) return;
+    suppliers.push(val);
+    document.getElementById('newSupplierName').value = '';
+    saveData();
+    renderSuppliers();
+  }
+
+  function removeSupplier(idx) {
+    suppliers.splice(idx, 1);
+    saveData();
+    renderSuppliers();
+  }
+
+  function exportBackup() {
+    var data = JSON.stringify({ plants: plants, suppliers: suppliers }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'meu-cultivo-backup-' + todayStr() + '.json';
+    a.click();
+  }
+
+  function importBackup(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        if (parsed.plants) plants = parsed.plants;
+        if (parsed.suppliers) suppliers = parsed.suppliers;
+        saveData();
+        render();
+        alert('Backup restaurado com sucesso!');
+      } catch (err) {
+        alert('Arquivo de backup inválido.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function exportCSV() {
+    var lines = ['Especie;Grupo;Aquisicao;Fornecedor;Valor;Substrato;Manutencao;Intervalo;UltimaManutencao'];
+    for (var i = 0; i < plants.length; i++) {
+      var p = plants[i];
+      lines.push([p.name, p.group, p.date, p.supplier, p.price, p.substrate, p.maintType, p.interval, p.lastMaint].join(';'));
+    }
+    var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'meu-cultivo-' + todayStr() + '.csv';
+    a.click();
+  }
+
+  loadData();
+  render();
+</script>
+</body>
+</html>
