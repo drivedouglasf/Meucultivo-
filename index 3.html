@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Cultivo v17 - Plantas Carnívoras</title>
+  <style>
+    :root {
+      --bg: #0f1713;
+      --surface: #18241e;
+      --surface-2: #213129;
+      --border: #2e4439;
+      --text: #e8f3ed;
+      --text-muted: #9bb3a6;
+      --primary: #2ecc71;
+      --primary-dark: #25a85c;
+      --warning: #f1c40f;
+      --danger: #e74c3c;
+      --info: #3498db;
+      --radius: 12px;
+    }
+
+    body.light {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-2: #e9f1ec;
+      --border: #cfe0d6;
+      --text: #16261e;
+      --text-muted: #566e61;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 1.45rem; display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    button, .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.primary { background: var(--primary); color: #0b1c12; border-color: var(--primary); font-weight: 700; }
+    button.primary:hover { background: var(--primary-dark); }
+    button.danger { background: rgba(231, 76, 60, 0.15); border-color: var(--danger); color: #ff8a7e; }
+    button.sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .stat-card .num { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+    .stat-card .lbl { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .filters-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .search-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .search-row { grid-template-columns: 1fr; }
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .genre-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 0.85rem;
+      background: var(--surface-2);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0b1c12;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .plants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .plants-grid.list-view {
+      grid-template-columns: 1fr;
+    }
+    .plant-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .plant-photo {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+    .plant-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .plant-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .plant-title { font-size: 1.05rem; font-weight: 700; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .badge.stage { border-color: var(--info); color: #7cc4fa; }
+    .badge.ok { border-color: var(--primary); color: var(--primary); }
+    .badge.warn { border-color: var(--warning); color: var(--warning); }
+    .badge.late { border-color: var(--danger); color: #ff8a7e; }
+
+    .meta-line { font-size: 0.83rem; color: var(--text-muted); line-height: 1.4; }
+
+    .substrate-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 2px;
+    }
+    .sub-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-full { grid-column: 1 / -1; }
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+
+    .log-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+    .log-item {
+      background: var(--surface-2);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌱 Meu Cultivo <span style="font-size:0.8rem;color:var(--primary)">v17</span></h1>
+    <div class="header-actions">
+      <button onclick="toggleView()" title="Alternar Grade/Lista">⊞</button>
+      <button onclick="toggleTheme()" title="Tema Claro/Escuro">☀</button>
+      <button class="primary" onclick="openPlantModal()">+ Planta</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button onclick="openModal('batchModal')">🧪 Adubar Todas</button>
+    <button onclick="openModal('waterModal')">💧 Água / PPM</button>
+    <button onclick="toggleValues()" id="btnValues">🔒 Valores</button>
+    <button onclick="openModal('suppliersModal')">🏪 Fornecedores</button>
+    <button onclick="exportCSV()">📊 Excel</button>
+    <button onclick="exportBackup()">⬇ Backup</button>
+    <button onclick="document.getElementById('restoreInput').click()">⬆ Restaurar</button>
+    <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="importBackup(event)" />
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="num" id="statTotal">0</div>
+      <div class="lbl">Plantas</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="statMaint" style="color:var(--warning)">0</div>
+      <div class="lbl">Manutenção / Substrato</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="statInvested">••••</div>
+      <div class="lbl">Investido</div>
+    </div>
+  </div>
+
+  <!-- Filtros Combinados -->
+  <div class="filters-box">
+    <div class="search-row">
+      <input type="text" id="filterSearch" placeholder="🔍 Buscar por espécie, cultivar, substrato ou nota..." oninput="renderPlants()" />
+      <select id="filterStage" onchange="renderPlants()">
+        <option value="Todas">Estágio: Todos</option>
+        <option value="Ativa">Ativa</option>
+        <option value="Em Dormência">Em Dormência</option>
+        <option value="Com Haste Floral">Com Haste Floral</option>
+        <option value="Propagação / Muda">Propagação / Muda</option>
+        <option value="Recuperação">Recuperação</option>
+      </select>
+      <select id="filterAlert" onchange="renderPlants()">
+        <option value="Todos">Status: Todos</option>
+        <option value="SubstratoVencido">🪴 Substrato Vencido / Atenção</option>
+        <option value="ManutencaoPendente">⏰ Manutenção Pendente</option>
+      </select>
+      <button onclick="clearFilters()" title="Limpar filtros">Limpar</button>
+    </div>
+
+    <div class="genre-tabs" id="genreTabs">
+      <button class="tab-btn active" data-genre="Todas" onclick="selectGenre('Todas')">Todas</button>
+      <button class="tab-btn" data-genre="Nepenthes" onclick="selectGenre('Nepenthes')">Nepenthes</button>
+      <button class="tab-btn" data-genre="Sarracenia" onclick="selectGenre('Sarracenia')">Sarracenia</button>
+      <button class="tab-btn" data-genre="Dionaea" onclick="selectGenre('Dionaea')">Dionaea</button>
+      <button class="tab-btn" data-genre="Drosera" onclick="selectGenre('Drosera')">Drosera</button>
+      <button class="tab-btn" data-genre="Pinguicula" onclick="selectGenre('Pinguicula')">Pinguicula</button>
+      <button class="tab-btn" data-genre="Cephalotus" onclick="selectGenre('Cephalotus')">Cephalotus</button>
+      <button class="tab-btn" data-genre="Outra" onclick="selectGenre('Outra')">Outra</button>
+    </div>
+  </div>
+
+  <div class="plants-grid" id="plantsContainer"></div>
+
+  <!-- Modal Nova / Editar Planta -->
+  <div class="modal-backdrop" id="plantModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="plantModalTitle">Nova Planta</h2>
+        <button onclick="closeModal('plantModal')">✕</button>
+      </div>
+      <form id="plantForm" onsubmit="savePlant(event)">
+        <input type="hidden" id="plantId" />
+        <div class="form-grid">
+          <div class="form-full">
+            <label>Espécie / Híbrido *</label>
+            <input type="text" id="pName" required placeholder="Ex: Dionaea muscipula B52" />
+          </div>
+          <div>
+            <label>Gênero / Grupo</label>
+            <select id="pGenre">
+              <option value="Nepenthes">Nepenthes</option>
+              <option value="Sarracenia">Sarracenia</option>
+              <option value="Dionaea">Dionaea</option>
+              <option value="Drosera">Drosera</option>
+              <option value="Pinguicula">Pinguicula</option>
+              <option value="Cephalotus">Cephalotus</option>
+              <option value="Outra">Outra</option>
+            </select>
+          </div>
+          <div>
+            <label>Estágio / Estado</label>
+            <select id="pStage">
+              <option value="Ativa">Ativa</option>
+              <option value="Em Dormência">Em Dormência</option>
+              <option value="Com Haste Floral">Com Haste Floral</option>
+              <option value="Propagação / Muda">Propagação / Muda</option>
+              <option value="Recuperação">Recuperação</option>
+            </select>
+          </div>
+          <div>
+            <label>Data de Aquisição</label>
+            <input type="date" id="pAcquired" />
+          </div>
+          <div>
+            <label>Valor Pago (R$)</label>
+            <input type="number" step="0.01" id="pPrice" placeholder="0.00" />
+          </div>
+          <div class="form-full">
+            <label>Fornecedor</label>
+            <select id="pSupplier">
+              <option value="">Selecione ou deixe em branco...</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label>Substrato</label>
+            <select id="pSubstrate" onchange="toggleCustomSub()">
+              <option value="Sphagnum puro">Sphagnum puro</option>
+              <option value="Sphagnum + perlita">Sphagnum + perlita</option>
+              <option value="Sphagnum + perlita + CAC">Sphagnum + perlita + CAC</option>
+              <option value="Sphagnum + chips de coco + CAC">Sphagnum + chips de coco + CAC</option>
+              <option value="Outro">Outro (digitar manualmente...)</option>
+            </select>
+          </div>
+          <div class="form-full" id="customSubWrap" style="display:none">
+            <label>Qual substrato?</label>
+            <input type="text" id="pSubstrateCustom" placeholder="Descreva a mistura..." />
+          </div>
+          <div>
+            <label>Último Replantio (Substrato)</label>
+            <input type="date" id="pSubDate" />
+          </div>
+          <div>
+            <label>Validade do Substrato (meses)</label>
+            <select id="pSubMonths">
+              <option value="12">12 meses (1 ano)</option>
+              <option value="18">18 meses (1,5 ano)</option>
+              <option value="24" selected>24 meses (2 anos)</option>
+              <option value="36">36 meses (3 anos)</option>
+            </select>
+          </div>
+          <div>
+            <label>Tipo de Manutenção</label>
+            <select id="pMaintType">
+              <option value="Adubação">Adubação</option>
+              <option value="Rega">Rega</option>
+              <option value="Troca de Substrato">Troca de Substrato</option>
+              <option value="Controle Preventivo">Controle Preventivo</option>
+              <option value="Manutenção Geral">Manutenção Geral</option>
+            </select>
+          </div>
+          <div>
+            <label>Intervalo Manutenção (dias)</label>
+            <input type="number" id="pMaintDays" value="15" min="1" />
+          </div>
+          <div>
+            <label>Última Manutenção Realizada</label>
+            <input type="date" id="pLastMaint" />
+          </div>
+          <div>
+            <label>Foto da Planta</label>
+            <input type="file" id="pPhoto" accept="image/*" />
+          </div>
+          <div class="form-full">
+            <label>Observações</label>
+            <textarea id="pNotes" rows="2" placeholder="Anotações de cultivo, iluminação, clone..."></textarea>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+          <button type="submit" class="primary">Salvar Planta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Adubar em Lote -->
+  <div class="modal-backdrop" id="batchModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🧪 Adubar em Lote</h2>
+        <button onclick="closeModal('batchModal')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <label>Aplicar em quais plantas?</label>
+          <select id="batchTarget">
+            <option value="no_dormant">Todas as plantas (exceto dormência)</option>
+            <option value="all">Todas as plantas (incluindo dormência)</option>
+            <option value="pending">Apenas pendentes / atrasadas</option>
+            <option value="Nepenthes">Somente Nepenthes</option>
+            <option value="Sarracenia">Somente Sarracenia</option>
+            <option value="Dionaea">Somente Dionaea</option>
+            <option value="Drosera">Somente Drosera</option>
+            <option value="Pinguicula">Somente Pinguicula</option>
+            <option value="Cephalotus">Somente Cephalotus</option>
+          </select>
+        </div>
+        <div>
+          <label>Data da Aplicação</label>
+          <input type="date" id="batchDate" />
+        </div>
+        <div>
+          <label>PPM / Concentração</label>
+          <input type="text" id="batchPpm" placeholder="Ex: 80 PPM MaxSea" />
+        </div>
+        <div>
+          <label>Produto / Detalhes</label>
+          <input type="text" id="batchNotes" placeholder="Ex: Pulverização foliar" />
+        </div>
+        <button class="primary" onclick="applyBatchFert()">Confirmar Adubação</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Água / PPM -->
+  <div class="modal-backdrop" id="waterModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>💧 Medições de Água (TDS / PPM)</h2>
+        <button onclick="closeModal('waterModal')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <label>Fonte da Água</label>
+          <select id="waterSource">
+            <option value="Água da Chuva">Água da Chuva</option>
+            <option value="Osmose Reversa">Osmose Reversa</option>
+            <option value="Ar-Condicionado">Ar-Condicionado</option>
+            <option value="Solução MaxSea">Solução MaxSea</option>
+            <option value="Bandeja / Prato">Bandeja / Prato</option>
+          </select>
+        </div>
+        <div>
+          <label>Leitura (PPM)</label>
+          <input type="number" id="waterPpm" placeholder="Ex: 12" />
+        </div>
+        <button class="primary" onclick="addWaterLog()">Registrar</button>
+      </div>
+      <div class="log-list" id="waterLogsList"></div>
+    </div>
+  </div>
+
+  <!-- Modal Fornecedores -->
+  <div class="modal-backdrop" id="suppliersModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🏪 Fornecedores</h2>
+        <button onclick="closeModal('suppliersModal')">✕</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="newSupplierName" placeholder="Nome do fornecedor ou viveiro..." />
+        <button class="primary" onclick="addSupplier()">Adicionar</button>
+      </div>
+      <div class="log-list" id="suppliersList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'meu_cultivo_v17_data';
+
+    let state = {
+      plants: [],
+      suppliers: [],
+      waterLogs: [],
+      showValues: false,
+      selectedGenre: 'Todas',
+      listView: false,
+      lightTheme: false
+    };
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('meu_cultivo_v16_data') || localStorage.getItem('meuCultivo');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        } catch (e) { console.error(e); }
+      }
+      if (state.lightTheme) document.body.classList.add('light');
+      document.getElementById('batchDate').value = todayISO();
+      renderSuppliers();
+      renderWaterLogs();
+      renderPlants();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getSubstrateStatus(plant) {
+      const startStr = plant.subDate || plant.acquired;
+      const months = parseInt(plant.subMonths || 24, 10);
+      if (!startStr) {
+        return { label: 'Sem data de replantio', pct: 0, status: 'ok', color: 'var(--text-muted)', daysLeft: null };
+      }
+      const start = new Date(startStr + 'T00:00:00');
+      const due = new Date(start);
+      due.setMonth(due.getMonth() + months);
+
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      const totalDays = Math.max(1, Math.round((due - start) / 86400000));
+      const elapsedDays = Math.round((now - start) / 86400000);
+      const daysLeft = Math.round((due - now) / 86400000);
+      const pct = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100)));
+
+      if (daysLeft < 0) {
+        return {
+          label: `Vencido há ${Math.abs(daysLeft)}d`,
+          pct: 100,
+          status: 'late',
+          color: 'var(--danger)',
+          daysLeft
+        };
+      } else if (daysLeft <= 60) {
+        return {
+          label: `Trocar em ${daysLeft}d`,
+          pct,
+          status: 'warn',
+          color: 'var(--warning)',
+          daysLeft
+        };
+      } else {
+        const mLeft = Math.floor(daysLeft / 30);
+        return {
+          label: mLeft > 0 ? `Restam ~${mLeft} meses` : `Restam ${daysLeft}d`,
+          pct,
+          status: 'ok',
+          color: 'var(--primary)',
+          daysLeft
+        };
+      }
+    }
+
+    function isMaintPending(plant) {
+      if (!plant.lastMaint || !plant.maintDays) return false;
+      const last = new Date(plant.lastMaint + 'T00:00:00');
+      const next = new Date(last);
+      next.setDate(next.getDate() + parseInt(plant.maintDays, 10));
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return now >= next;
+    }
+
+    function selectGenre(genre) {
+      state.selectedGenre = genre;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.genre === genre);
+      });
+      renderPlants();
+    }
+
+    function clearFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterStage').value = 'Todas';
+      document.getElementById('filterAlert').value = 'Todos';
+      selectGenre('Todas');
+    }
+
+    function renderPlants() {
+      const container = document.getElementById('plantsContainer');
+      const query = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const stageFilter = document.getElementById('filterStage').value;
+      const alertFilter = document.getElementById('filterAlert').value;
+
+      document.getElementById('statTotal').textContent = state.plants.length;
+      const pendingCount = state.plants.filter(p => {
+        const sub = getSubstrateStatus(p);
+        return isMaintPending(p) || sub.status === 'late' || sub.status === 'warn';
+      }).length;
+      document.getElementById('statMaint').textContent = pendingCount;
+
+      const totalInvested = state.plants.reduce((acc, p) => acc + (parseFloat(p.price) || 0), 0);
+      document.getElementById('statInvested').textContent = state.showValues
+        ? totalInvested.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+        : '••••';
+
+      const filtered = state.plants.filter(p => {
+        const matchGenre = state.selectedGenre === 'Todas' || p.genre === state.selectedGenre;
+        const matchStage = stageFilter === 'Todas' || p.stage === stageFilter;
+
+        const sub = getSubstrateStatus(p);
+        const maintLate = isMaintPending(p);
+        let matchAlert = true;
+        if (alertFilter === 'SubstratoVencido') {
+          matchAlert = sub.status === 'late' || sub.status === 'warn';
+        } else if (alertFilter === 'ManutencaoPendente') {
+          matchAlert = maintLate;
+        }
+
+        const hay = `${p.name} ${p.genre} ${p.stage} ${p.substrate || ''} ${p.supplier || ''} ${p.notes || ''}`.toLowerCase();
+        const matchSearch = !query || hay.includes(query);
+
+        return matchGenre && matchStage && matchAlert && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state form-full">Nenhuma planta encontrada com os filtros atuais.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const sub = getSubstrateStatus(p);
+        const maintLate = isMaintPending(p);
+        const priceText = state.showValues && p.price ? ` • R$ ${parseFloat(p.price).toFixed(2)}` : '';
+
+        return `
+          <div class="plant-card">
+            ${p.photo ? `<img class="plant-photo" src="${p.photo}" alt="${p.name}" />` : ''}
+            <div class="plant-body">
+              <div class="plant-header">
+                <div class="plant-title">${p.name}</div>
+              </div>
+              <div class="badges">
+                <span class="badge">${p.genre}</span>
+                <span class="badge stage">${p.stage}</span>
+                ${maintLate ? `<span class="badge late">⏰ ${p.maintType} pendente</span>` : `<span class="badge ok">✓ ${p.maintType} em dia</span>`}
+              </div>
+
+              <div class="meta-line">
+                ${p.supplier ? `🏪 ${p.supplier}` : ''} ${priceText}
+                ${p.lastMaint ? `<br/>Última ${p.maintType.toLowerCase()}: ${formatDateBR(p.lastMaint)} (a cada ${p.maintDays}d)` : ''}
+              </div>
+
+              <div class="substrate-box">
+                <div class="sub-top">
+                  <span>🪴 <strong>${p.substrate || 'Sphagnum'}</strong></span>
+                  <span style="color:${sub.color};font-weight:600">${sub.label}</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${sub.pct}%;background:${sub.color}"></div>
+                </div>
+                <div style="font-size:0.73rem;color:var(--text-muted);margin-top:4px">
+                  Replantio: ${p.subDate ? formatDateBR(p.subDate) : 'Não informado'} • Ciclo: ${p.subMonths || 24} meses
+                </div>
+              </div>
+
+              ${p.notes ? `<div class="meta-line" style="font-style:italic">"${p.notes}"</div>` : ''}
+
+              <div class="card-actions">
+                <button class="sm" onclick="markMaintDone('${p.id}')" title="Marcar manutenção feita hoje">✓ Manutenção</button>
+                <button class="sm" onclick="renewSubstrate('${p.id}')" title="Registrar troca de substrato hoje">🔄 Renovar Substrato</button>
+                <button class="sm" onclick="editPlant('${p.id}')">✏️ Editar</button>
+                <button class="sm danger" onclick="deletePlant('${p.id}')">🗑</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function markMaintDone(id) {
+      const p = state.plants.find(x => x.id === id);
+      if (!p) return;
+      p.lastMaint = todayISO();
+      saveState();
+      renderPlants();
+    }
+
+    function renewSubstrate(id) {
+      const p = state.plants.find(x => x.id === id);
+      if (!p) return;
+      if (confirm(`Registrar troca de substrato hoje para "${p.name}"?`)) {
+        p.subDate = todayISO();
+        saveState();
+        renderPlants();
+      }
+    }
+
+    function deletePlant(id) {
+      if (confirm('Excluir esta planta?')) {
+        state.plants = state.plants.filter(x => x.id !== id);
+        saveState();
+        renderPlants();
+      }
+    }
+
+    function openPlantModal() {
+      document.getElementById('plantForm').reset();
+      document.getElementById('plantId').value = '';
+      document.getElementById('plantModalTitle').textContent = 'Nova Planta';
+      document.getElementById('pAcquired').value = todayISO();
+      document.getElementById('pSubDate').value = todayISO();
+      document.getElementById('pLastMaint').value = todayISO();
+      document.getElementById('customSubWrap').style.display = 'none';
+      updateSupplierSelect();
+      openModal('plantModal');
+    }
+
+    function editPlant(id) {
+      const p = state.plants.find(x => x.id === id);
+      if (!p) return;
+      updateSupplierSelect();
+      document.getElementById('plantId').value = p.id;
+      document.getElementById('plantModalTitle').textContent = 'Editar Planta';
+      document.getElementById('pName').value = p.name;
+      document.getElementById('pGenre').value = p.genre;
+      document.getElementById('pStage').value = p.stage;
+      document.getElementById('pAcquired').value = p.acquired || '';
+      document.getElementById('pPrice').value = p.price || '';
+      document.getElementById('pSupplier').value = p.supplier || '';
+
+      const presetSubs = ['Sphagnum puro', 'Sphagnum + perlita', 'Sphagnum + perlita + CAC', 'Sphagnum + chips de coco + CAC'];
+      if (presetSubs.includes(p.substrate)) {
+        document.getElementById('pSubstrate').value = p.substrate;
+        document.getElementById('customSubWrap').style.display = 'none';
+      } else {
+        document.getElementById('pSubstrate').value = 'Outro';
+        document.getElementById('customSubWrap').style.display = 'block';
+        document.getElementById('pSubstrateCustom').value = p.substrate || '';
+      }
+
+      document.getElementById('pSubDate').value = p.subDate || p.acquired || '';
+      document.getElementById('pSubMonths').value = p.subMonths || '24';
+      document.getElementById('pMaintType').value = p.maintType || 'Adubação';
+      document.getElementById('pMaintDays').value = p.maintDays || 15;
+      document.getElementById('pLastMaint').value = p.lastMaint || '';
+      document.getElementById('pNotes').value = p.notes || '';
+      openModal('plantModal');
+    }
+
+    function toggleCustomSub() {
+      const isOther = document.getElementById('pSubstrate').value === 'Outro';
+      document.getElementById('customSubWrap').style.display = isOther ? 'block' : 'none';
+    }
+
+    function savePlant(e) {
+      e.preventDefault();
+      const id = document.getElementById('plantId').value;
+      const subSelect = document.getElementById('pSubstrate').value;
+      const substrate = subSelect === 'Outro'
+        ? (document.getElementById('pSubstrateCustom').value.trim() || 'Outro')
+        : subSelect;
+
+      const existing = id ? state.plants.find(x => x.id === id) : null;
+      const fileInput = document.getElementById('pPhoto');
+
+      const finalizeSave = (photoData) => {
+        const plantData = {
+          id: id || Date.now().toString(),
+          name: document.getElementById('pName').value.trim(),
+          genre: document.getElementById('pGenre').value,
+          stage: document.getElementById('pStage').value,
+          acquired: document.getElementById('pAcquired').value,
+          price: document.getElementById('pPrice').value,
+          supplier: document.getElementById('pSupplier').value,
+          substrate,
+          subDate: document.getElementById('pSubDate').value,
+          subMonths: document.getElementById('pSubMonths').value,
+          maintType: document.getElementById('pMaintType').value,
+          maintDays: document.getElementById('pMaintDays').value,
+          lastMaint: document.getElementById('pLastMaint').value,
+          notes: document.getElementById('pNotes').value.trim(),
+          photo: photoData !== undefined ? photoData : (existing ? existing.photo : '')
+        };
+
+        if (existing) {
+          Object.assign(existing, plantData);
+        } else {
+          state.plants.unshift(plantData);
+        }
+        saveState();
+        closeModal('plantModal');
+        renderPlants();
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = ev => finalizeSave(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finalizeSave(undefined);
+      }
+    }
+
+    function applyBatchFert() {
+      const target = document.getElementById('batchTarget').value;
+      const date = document.getElementById('batchDate').value || todayISO();
+      const ppm = document.getElementById('batchPpm').value.trim();
+      const notes = document.getElementById('batchNotes').value.trim();
+
+      let count = 0;
+      state.plants.forEach(p => {
+        let match = false;
+        if (target === 'all') match = true;
+        else if (target === 'no_dormant') match = p.stage !== 'Em Dormência';
+        else if (target === 'pending') match = isMaintPending(p);
+        else match = p.genre === target;
+
+        if (match) {
+          p.lastMaint = date;
+          if (ppm || notes) {
+            const info = `[Adubação ${formatDateBR(date)}: ${[ppm, notes].filter(Boolean).join(' - ')}]`;
+            p.notes = p.notes ? `${p.notes} ${info}` : info;
+          }
+          count++;
+        }
+      });
+
+      saveState();
+      closeModal('batchModal');
+      renderPlants();
+      alert(`Adubação registrada em ${count} planta(s)!`);
+    }
+
+    function addWaterLog() {
+      const source = document.getElementById('waterSource').value;
+      const ppm = document.getElementById('waterPpm').value;
+      if (!ppm) return;
+      state.waterLogs.unshift({
+        id: Date.now(),
+        date: formatDateBR(todayISO()),
+        source,
+        ppm
+      });
+      document.getElementById('waterPpm').value = '';
+      saveState();
+      renderWaterLogs();
+    }
+
+    function renderWaterLogs() {
+      const el = document.getElementById('waterLogsList');
+      el.innerHTML = state.waterLogs.map(w => `
+        <div class="log-item">
+          <span><strong>${w.source}</strong> • ${w.ppm} PPM</span>
+          <span style="color:var(--text-muted)">${w.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function addSupplier() {
+      const input = document.getElementById('newSupplierName');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!state.suppliers.includes(name)) {
+        state.suppliers.push(name);
+        saveState();
+      }
+      input.value = '';
+      renderSuppliers();
+    }
+
+    function removeSupplier(name) {
+      state.suppliers = state.suppliers.filter(s => s !== name);
+      saveState();
+      renderSuppliers();
+    }
+
+    function renderSuppliers() {
+      const el = document.getElementById('suppliersList');
+      el.innerHTML = state.suppliers.map(s => `
+        <div class="log-item">
+          <span>${s}</span>
+          <button class="sm danger" onclick="removeSupplier('${s.replace(/'/g, "\'")}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function updateSupplierSelect() {
+      const sel = document.getElementById('pSupplier');
+      sel.innerHTML = `<option value="">Selecione...</option>` +
+        state.suppliers.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function toggleValues() {
+      state.showValues = !state.showValues;
+      document.getElementById('btnValues').textContent = state.showValues ? '🔓 Valores' : '🔒 Valores';
+      saveState();
+      renderPlants();
+    }
+
+    function toggleView() {
+      state.listView = !state.listView;
+      document.getElementById('plantsContainer').classList.toggle('list-view', state.listView);
+    }
+
+    function toggleTheme() {
+      state.lightTheme = !state.lightTheme;
+      document.body.classList.toggle('light', state.lightTheme);
+      saveState();
+    }
+
+    function exportCSV() {
+      const headers = ['Especie', 'Genero', 'Estagio', 'Substrato', 'Ultimo Replantio', 'Validade Substrato (meses)', 'Fornecedor', 'Valor', 'Observacoes'];
+      const rows = state.plants.map(p => [
+        p.name, p.genre, p.stage, p.substrate, p.subDate, p.subMonths, p.supplier, p.price, p.notes
+      ].map(v => `"${(v || '').toString().replace(/"/g, '""')}"`).join(';'));
+
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `meu-cultivo-${todayISO()}.csv`;
+      a.click();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-meu-cultivo-${todayISO()}.json`;
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          state = { ...state, ...imported };
+          saveState();
+          renderSuppliers();
+          renderWaterLogs();
+          renderPlants();
+          alert('Backup restaurado com sucesso!');
+        } catch {
+          alert('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
